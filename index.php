@@ -3,10 +3,12 @@ require 'lib.php';
 //  SI YA HAY SESION, IR AL MENU
 if (!empty($_SESSION['conn'])) { header('Location: menu.php'); exit; }
 
-$v = ['srv' => 'localhost', 'puerto' => '3306', 'bd' => 'nexus_DB', 'usuario' => ''];
+$v = ['srv' => '127.0.0.1', 'puerto' => '3306', 'bd' => 'nexus_DB', 'usuario' => 'nexus_app'];
+$clave_demo = 'Nexus_App_2026!';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = trim($_POST[$k] ?? '');
     $clave = $_POST['clave'] ?? '';
+    $admin = true;
     if ($v['srv'] === '' || $v['bd'] === '' || $v['usuario'] === '' || $clave === '') {
         mensaje('error', 'Llena todos los campos.');
     } elseif (!ctype_digit($v['puerto']) || $v['puerto'] < 1 || $v['puerto'] > 65535) {
@@ -30,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+$admin = $admin ?? false;
 encabezado('Acceso', false);
 ?>
 <div class="portada">
@@ -43,23 +46,37 @@ encabezado('Acceso', false);
     </div>
   </section>
   <section class="acceso">
-    <h2>Conectar a MariaDB</h2>
-    <p class="sub">Escribe los datos de tu servidor.</p>
+    <h2>Bienvenido a NEXUS</h2>
+    <p class="sub">Elige cómo quieres entrar.</p>
     <?php mostrar_mensaje(); ?>
-    <form method="post" autocomplete="off">
-      <div class="dos">
-        <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>" required></label>
-        <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" required inputmode="numeric"></label>
-      </div>
-      <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>" required></label>
-      <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>" required></label>
-      <label>Contraseña<input name="clave" type="password" required></label>
-      <div class="botones">
-        <button name="accion" value="probar" class="sec">Probar conexión</button>
-        <button name="accion" value="entrar">Conectar</button>
-      </div>
-    </form>
-    <p class="sub" style="margin-top:22px">¿Eres cliente? <a href="tienda/index.php">Ir a la tienda</a></p>
+    <input class="tab" type="radio" name="modo" id="t-cli" <?= $admin ? '' : 'checked' ?>>
+    <input class="tab" type="radio" name="modo" id="t-adm" <?= $admin ? 'checked' : '' ?>>
+    <div class="tabs"><label for="t-cli">Soy cliente</label><label for="t-adm">Administrador</label></div>
+
+    <div class="pn p-cli">
+      <form method="post" action="tienda/cliente.php" autocomplete="off">
+        <?= campo_token() ?><input type="hidden" name="accion" value="entrar"><input type="hidden" name="ir" value="catalogo">
+        <label>Correo<input type="email" name="correo" placeholder="tucorreo@mail.com" required></label>
+        <div class="botones"><button>Entrar a la tienda</button></div>
+      </form>
+      <p class="sub" style="margin-top:18px"><a href="tienda/cliente.php">Crear cuenta</a> · <a href="tienda/index.php">Ver catálogo sin entrar</a></p>
+    </div>
+
+    <div class="pn p-adm">
+      <form method="post" autocomplete="off">
+        <div class="dos">
+          <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>" required></label>
+          <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" required inputmode="numeric"></label>
+        </div>
+        <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>" required></label>
+        <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>" required></label>
+        <label>Contraseña<input name="clave" type="password" value="<?= esc($clave_demo) ?>" required></label>
+        <div class="botones">
+          <button name="accion" value="probar" class="sec">Probar conexión</button>
+          <button name="accion" value="entrar">Conectar</button>
+        </div>
+      </form>
+    </div>
   </section>
 </div>
 <?php pie(); ?>

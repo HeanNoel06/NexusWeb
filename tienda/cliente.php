@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 session_regenerate_id(true);
                 $_SESSION['cliente'] = ['id' => $m->insert_id, 'nombre' => $nombre];
                 mensaje('ok', 'Cuenta creada. ¡Bienvenido, ' . $nombre . '!');
-                header('Location: carrito.php'); exit;
+                header('Location: ' . (($_POST['ir'] ?? '') === 'catalogo' ? 'index.php' : 'carrito.php')); exit;
             }
         } else {
             $st = $m->prepare('SELECT id_usuario, nombre FROM Usuario WHERE correo = ?');
@@ -34,14 +34,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 session_regenerate_id(true);
                 $_SESSION['cliente'] = ['id' => $u['id_usuario'], 'nombre' => $u['nombre']];
                 mensaje('ok', 'Hola de nuevo, ' . $u['nombre'] . '.');
-                header('Location: carrito.php'); exit;
+                header('Location: ' . (($_POST['ir'] ?? '') === 'catalogo' ? 'index.php' : 'carrito.php')); exit;
             }
             mensaje('error', 'No encontramos ese correo. Crea tu cuenta aquí abajo.');
         }
     } catch (mysqli_sql_exception $e) {
         mensaje('error', $e->getCode() == 1062 ? 'Ese correo ya está registrado. Usa "Entrar".' : texto_error($e));
     }
-    header('Location: cliente.php'); exit;
+    header('Location: ' . (($_POST['ir'] ?? '') === 'catalogo' ? '../index.php' : 'cliente.php')); exit;
 }
 
 cabecera('Entrar');

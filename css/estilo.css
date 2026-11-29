@@ -128,3 +128,12 @@ i{color:#98a2b3;font-style:normal;background:#f2f4f7;padding:2px 8px;border-radi
 .tarjeta .ic{margin:-24px 0 14px;position:relative;z-index:2}
 .tarjeta{overflow:hidden}
 .tarjeta .foto-wrap{overflow:hidden;display:block}
+
+/* pestañas del acceso */
+input.tab{display:none}
+.tabs{display:flex;gap:6px;background:#eef0f7;padding:5px;border-radius:14px;margin:18px 0 4px}
+.tabs label{flex:1;text-align:center;padding:10px;border-radius:10px;cursor:pointer;font-size:.92rem;color:var(--gris)}
+#t-cli:checked ~ .tabs label[for=t-cli],#t-adm:checked ~ .tabs label[for=t-adm]{background:#fff;color:var(--tinta);box-shadow:0 2px 8px #10182822}
+.pn{display:none}
+#t-cli:checked ~ .p-cli,#t-adm:checked ~ .p-adm{display:block}
+.acceso a{color:#4f46e5;font-weight:600;text-decoration:none}.acceso a:hover{text-decoration:underline}
