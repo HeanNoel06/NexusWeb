@@ -32,22 +32,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 encabezado('Acceso', false);
 ?>
-<section class="acceso">
-  <h1>NEXUS</h1>
-  <p class="sub">Sistema de gestión: productos, inventario, usuarios y ventas</p>
-  <?php mostrar_mensaje(); ?>
-  <form method="post" autocomplete="off">
-    <div class="dos">
-      <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>" required></label>
-      <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" required inputmode="numeric"></label>
+<div class="portada">
+  <section class="hero">
+    <div class="red"></div>
+    <div class="hero-txt">
+      <span class="etiqueta">Taller de Bases de Datos</span>
+      <h1>NEXUS</h1>
+      <p>Gestión de productos, inventario, usuarios y ventas, conectada a la red de comunicación de emergencia.</p>
+      <ul><li>Conexión segura sin usuario root</li><li>Consultas parametrizadas</li><li>Validación de datos en cada registro</li></ul>
     </div>
-    <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>" required></label>
-    <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>" required></label>
-    <label>Contraseña<input name="clave" type="password" required></label>
-    <div class="botones">
-      <button name="accion" value="probar" class="sec">Probar conexión</button>
-      <button name="accion" value="entrar">Conectar</button>
-    </div>
-  </form>
-</section>
+  </section>
+  <section class="acceso">
+    <h2>Conectar a MariaDB</h2>
+    <p class="sub">Escribe los datos de tu servidor.</p>
+    <?php mostrar_mensaje(); ?>
+    <form method="post" autocomplete="off">
+      <div class="dos">
+        <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>" required></label>
+        <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" required inputmode="numeric"></label>
+      </div>
+      <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>" required></label>
+      <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>" required></label>
+      <label>Contraseña<input name="clave" type="password" required></label>
+      <div class="botones">
+        <button name="accion" value="probar" class="sec">Probar conexión</button>
+        <button name="accion" value="entrar">Conectar</button>
+      </div>
+    </form>
+  </section>
+</div>
 <?php pie(); ?>

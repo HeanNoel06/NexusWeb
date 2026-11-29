@@ -94,9 +94,8 @@ try {
 }
 
 encabezado('Administración');
-mostrar_mensaje();
 ?>
-<h1>Administración de registros</h1>
+<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Administración de registros</h1></div></div>
 <?php selector_tabla($tablas, $t, 'admin.php'); ?>
 <?php if (!$pk): ?>
   <div class="msg error">Esta tabla no tiene una llave primaria simple, así que aquí solo se puede consultar.</div>

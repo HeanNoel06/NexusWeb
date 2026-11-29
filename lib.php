@@ -11,7 +11,7 @@ function mostrar_mensaje() {
     if (!empty($_SESSION['msg'])) {
         [$tipo, $texto] = $_SESSION['msg'];
         unset($_SESSION['msg']);
-        echo '<div class="msg ' . esc($tipo) . '">' . esc($texto) . '</div>';
+        echo '<div class="msg ' . esc($tipo) . '"><span class="marca"></span>' . esc($texto) . '</div>';
     }
 }
 
@@ -74,22 +74,39 @@ function elegir_tabla($m) {
     return [$tablas, $t];
 }
 
+//  ICONOS (SVG sencillos)
+function icono($n) {
+    $d = ['inicio' => 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+          'buscar' => 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16l-4-4',
+          'editar' => 'M4 20h4L19 9l-4-4L4 16zm9-13l4 4',
+          'salir'  => 'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9',
+          'tabla'  => 'M4 5h16v14H4zM4 10h16M10 5v14',
+          'mas'    => 'M12 5v14M5 12h14'];
+    return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' . $d[$n] . '"/></svg>';
+}
+
 //  PAGINA
 function encabezado($titulo, $menu = true) {
+    $pag = basename($_SERVER['SCRIPT_NAME']);
     echo '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
-    echo '<title>' . esc($titulo) . ' · NEXUS</title><link rel="stylesheet" href="css/estilo.css"></head><body>';
+    echo '<title>' . esc($titulo) . ' · NEXUS</title>';
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">';
+    echo '<link rel="stylesheet" href="css/estilo.css"></head><body class="' . ($menu ? 'con-menu' : 'sin-menu') . '">';
     if ($menu) {
         $c = $_SESSION['conn'];
-        echo '<header class="barra"><a class="logo" href="menu.php">NEXUS</a><nav>';
-        echo '<a href="menu.php">Inicio</a><a href="consulta.php">Consulta</a><a href="admin.php">Administración</a></nav>';
-        echo '<div class="quien"><span>' . esc($c['usuario']) . ' @ ' . esc($c['bd']) . '</span><a class="salir" href="salir.php">Cerrar sesión</a></div></header>';
+        $enlaces = ['menu.php' => ['Inicio', 'inicio'], 'consulta.php' => ['Consulta', 'buscar'], 'admin.php' => ['Administración', 'editar']];
+        echo '<aside class="lateral"><a class="logo" href="menu.php"><span class="punto"></span>NEXUS</a><nav>';
+        foreach ($enlaces as $url => [$txt, $ic]) echo '<a href="' . $url . '"' . ($pag === $url ? ' class="activo"' : '') . '>' . icono($ic) . $txt . '</a>';
+        echo '</nav><div class="quien"><div class="avatar">' . esc(strtoupper(substr($c['usuario'], 0, 1))) . '</div><div><b>' . esc($c['usuario']) . '</b><small>' . esc($c['bd']) . '</small></div></div>';
+        echo '<a class="salir" href="salir.php">' . icono('salir') . 'Cerrar sesión</a></aside>';
     }
     echo '<main>';
+    if ($menu) mostrar_mensaje();
 }
 function pie() { echo '</main></body></html>'; }
 
 function selector_tabla($tablas, $t, $pagina) {
-    echo '<form method="get" action="' . $pagina . '" class="fila"><label>Tabla</label><select name="t" onchange="this.form.submit()">';
-    foreach ($tablas as $x) echo '<option' . ($x === $t ? ' selected' : '') . '>' . esc($x) . '</option>';
-    echo '</select><noscript><button>Ver</button></noscript></form>';
+    echo '<div class="pastillas">';
+    foreach ($tablas as $x) echo '<a href="' . $pagina . '?t=' . urlencode($x) . '" class="' . ($x === $t ? 'on' : '') . '">' . esc($x) . '</a>';
+    echo '</div>';
 }

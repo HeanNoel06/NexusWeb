@@ -28,9 +28,8 @@ try {
     mensaje('error', texto_error($e)); header('Location: menu.php'); exit;
 }
 encabezado('Consulta');
-mostrar_mensaje();
 ?>
-<h1>Consulta de información</h1>
+<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Consulta de información</h1></div></div>
 <?php selector_tabla($tablas, $t, 'consulta.php'); ?>
 <form method="get" class="fila busca">
   <input type="hidden" name="t" value="<?= esc($t) ?>">
@@ -40,7 +39,7 @@ mostrar_mensaje();
   <button>Buscar</button>
   <a class="boton sec" href="consulta.php?t=<?= urlencode($t) ?>">Actualizar</a>
 </form>
-<p class="sub"><?= count($filas) ?> registro(s)<?= $valor !== '' ? ' con «' . esc($valor) . '»' : '' ?>.</p>
+<p class="cuenta"><?= count($filas) ?> registro(s)<?= $valor !== '' ? ' con «' . esc($valor) . '»' : '' ?>.</p>
 <div class="scroll"><table>
   <tr><?php foreach ($nombres as $n) echo '<th>' . esc($n) . '</th>'; ?></tr>
   <?php foreach ($filas as $f): ?>

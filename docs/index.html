@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS · Demo</title><link rel="stylesheet" href="estilo.css"></head><body>
+<title>NEXUS · Demo</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="estilo.css"></head><body>
 <div class="demo">Demo con datos de ejemplo en el navegador. La versión real usa PHP + MariaDB (código en este repositorio).</div>
 <div id="app"></div>
 <script>
@@ -18,7 +18,9 @@ if (!estado) estado = { sesion: null, datos: Object.fromEntries(Object.entries(T
 const guardar = () => localStorage.setItem('nexus_demo', JSON.stringify(estado));
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let msg = null, editando = null;
-const mostrarMsg = () => { if (!msg) return ''; const h = `<div class="msg ${msg[0]}">${esc(msg[1])}</div>`; msg = null; return h; };
+const mostrarMsg = () => { if (!msg) return ''; const h = `<div class="msg ${msg[0]}"><span class="marca"></span>${esc(msg[1])}</div>`; msg = null; return h; };
+const IC = {inicio:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16l-4-4',editar:'M4 20h4L19 9l-4-4L4 16zm9-13l4 4',salir:'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9'};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
 
 //  VALIDACION
 function validar(c, v) {
@@ -32,13 +34,16 @@ function validar(c, v) {
 
 //  PAGINAS
 function login(v = {}) {
-  return `<section class="acceso"><h1>NEXUS</h1><p class="sub">Sistema de gestión: productos, inventario, usuarios y ventas</p>${mostrarMsg()}
+  return `<div class="portada"><section class="hero"><div class="red"></div><div class="hero-txt"><span class="etiqueta">Taller de Bases de Datos</span><h1>NEXUS</h1>
+  <p>Gestión de productos, inventario, usuarios y ventas, conectada a la red de comunicación de emergencia.</p>
+  <ul><li>Conexión segura sin usuario root</li><li>Consultas parametrizadas</li><li>Validación de datos en cada registro</li></ul></div></section>
+  <section class="acceso"><h2>Conectar a MariaDB</h2><p class="sub">Escribe los datos de tu servidor.</p>${mostrarMsg()}
   <form id="f" autocomplete="off"><div class="dos"><label>Servidor<input name="srv" value="${esc(v.srv ?? 'localhost')}" required></label><label>Puerto<input name="puerto" value="${esc(v.puerto ?? '3306')}" required></label></div>
   <label>Base de datos<input name="bd" value="${esc(v.bd ?? 'nexus_DB')}" required></label>
   <label>Usuario<input name="usuario" value="${esc(v.usuario ?? 'nexus_app')}" required></label>
   <label>Contraseña<input name="clave" type="password" required></label>
   <p class="nota">Para la demo: usuario <b>nexus_app</b> y contraseña <b>Nexus_App_2026!</b></p>
-  <div class="botones"><button type="button" class="sec" id="probar">Probar conexión</button><button>Conectar</button></div></form></section>`;
+  <div class="botones"><button type="button" class="sec" id="probar">Probar conexión</button><button>Conectar</button></div></form></section></div>`;
 }
 function revisar(d) {
   if (Object.values(d).some(x => !x)) return 'Llena todos los campos.';
@@ -49,16 +54,20 @@ function revisar(d) {
   return null;
 }
 function barra() {
-  return `<header class="barra"><a class="logo" href="#menu">NEXUS</a><nav><a href="#menu">Inicio</a><a href="#consulta">Consulta</a><a href="#admin">Administración</a></nav>
-  <div class="quien"><span>${esc(estado.sesion.usuario)} @ ${esc(estado.sesion.bd)}</span><a class="salir" href="#salir">Cerrar sesión</a></div></header>`;
+  const r = location.hash.slice(1);
+  const l = [['menu','Inicio','inicio'],['consulta','Consulta','buscar'],['admin','Administración','editar']].map(([h,x,i]) => `<a href="#${h}"${r === h ? ' class="activo"' : ''}>${ico(i)}${x}</a>`).join('');
+  return `<aside class="lateral"><a class="logo" href="#menu"><span class="punto"></span>NEXUS</a><nav>${l}</nav>
+  <div class="quien"><div class="avatar">${esc(estado.sesion.usuario[0].toUpperCase())}</div><div><b>${esc(estado.sesion.usuario)}</b><small>${esc(estado.sesion.bd)}</small></div></div><a class="salir" href="#salir">${ico('salir')}Cerrar sesión</a></aside>`;
 }
 function menu() {
-  return barra() + `<main>${mostrarMsg()}<h1>Menú principal</h1><p class="sub">Conectado como <b>${esc(estado.sesion.usuario)}@localhost</b> a la base <b>nexus_DB</b>. Tablas disponibles: ${Object.keys(TABLAS).length}.</p>
-  <div class="tarjetas"><a class="tarjeta" href="#consulta"><h2>Consulta de información</h2><p>Ver los registros de una tabla, buscar por un campo y actualizar la vista.</p></a>
-  <a class="tarjeta" href="#admin"><h2>Administración de registros</h2><p>Registrar, modificar y eliminar registros con validación de campos.</p></a>
-  <a class="tarjeta" href="#salir"><h2>Salir</h2><p>Cerrar la sesión y desconectarse.</p></a></div></main>`;
+  const total = Object.values(estado.datos).reduce((n, f) => n + f.length, 0);
+  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera"><div><span class="etiqueta">Panel</span><h1>Hola, ${esc(estado.sesion.usuario)}</h1><p class="sub">Estás conectado a <b>nexus_DB</b>. ¿Qué quieres hacer hoy?</p></div></div>
+  <div class="datos"><div class="dato"><small>Usuario conectado</small><b>${esc(estado.sesion.usuario)}@localhost</b></div><div class="dato"><small>Tablas</small><b>${Object.keys(TABLAS).length}</b></div><div class="dato"><small>Registros</small><b>${total}</b></div><div class="dato"><small>Estado</small><b class="vivo">● Conectado</b></div></div>
+  <div class="tarjetas"><a class="tarjeta" href="#consulta"><span class="ic">${ico('buscar')}</span><h2>Consulta de información</h2><p>Ver los registros de una tabla, buscar por un campo y actualizar la vista.</p><em>Abrir módulo</em></a>
+  <a class="tarjeta" href="#admin"><span class="ic">${ico('editar')}</span><h2>Administración de registros</h2><p>Registrar, modificar y eliminar registros con validación de campos.</p><em>Abrir módulo</em></a>
+  <a class="tarjeta" href="#salir"><span class="ic">${ico('salir')}</span><h2>Salir</h2><p>Cerrar la sesión y desconectarse.</p><em>Cerrar sesión</em></a></div></main></div>`;
 }
-const selector = (t, ruta) => `<div class="fila"><label>Tabla</label><select id="sel">${Object.keys(TABLAS).map(x => `<option${x === t ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`;
+const selector = t => `<div class="pastillas">${Object.keys(TABLAS).map(x => `<a href="#" data-t="${x}" class="${x === t ? 'on' : ''}">${x}</a>`).join('')}</div>`;
 const tabla = (t, filas, acciones) => {
   const cols = TABLAS[t].cols;
   return `<div class="scroll"><table><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}${acciones ? '<th>Acciones</th>' : ''}</tr>` +
@@ -69,19 +78,19 @@ function consulta() {
   const T = TABLAS[sel]; const idx = Math.max(0, T.cols.findIndex(c => c[0] === campo));
   let filas = estado.datos[sel];
   if (campo && valor) filas = filas.filter(f => String(f[idx]).toLowerCase().includes(valor.toLowerCase()));
-  return barra() + `<main>${mostrarMsg()}<h1>Consulta de información</h1>${selector(sel)}
+  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Consulta de información</h1></div></div>${selector(sel)}
   <form id="busca" class="fila busca"><label>Buscar en</label><select id="campo">${T.cols.map(c => `<option${c[0] === campo ? ' selected' : ''}>${c[0]}</option>`).join('')}</select>
   <input id="valor" value="${esc(valor)}" placeholder="Texto a buscar"><button>Buscar</button><button type="button" class="sec" id="act">Actualizar</button></form>
-  <p class="sub">${filas.length} registro(s).</p>${tabla(sel, filas, false)}</main>`;
+  <p class="cuenta">${filas.length} registro(s).</p>${tabla(sel, filas, false)}</main></div>`;
 }
 function admin() {
   const T = TABLAS[sel]; const actual = editando !== null ? estado.datos[sel].find(f => String(f[0]) === String(editando)) : null;
   const campos = T.cols.map((c, i) => [c, i]).filter(([c]) => !c[3]);
-  return barra() + `<main>${mostrarMsg()}<h1>Administración de registros</h1>${selector(sel)}
+  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Administración de registros</h1></div></div>${selector(sel)}
   <section class="panel"><h2>${actual ? 'Modificar registro ' + esc(editando) : 'Nuevo registro'}</h2><form id="alta" class="rejilla">
   ${campos.map(([c, i]) => `<label>${c[0]}${c[2] ? ' *' : ''}<input name="${c[0]}" value="${esc(actual ? actual[i] : '')}" placeholder="${c[1]}"></label>`).join('')}
   <div class="botones"><button>${actual ? 'Guardar cambios' : 'Agregar registro'}</button>${actual ? '<button type="button" class="sec" id="cancel">Cancelar</button>' : ''}</div></form><p class="nota">* campo obligatorio</p></section>
-  ${tabla(sel, estado.datos[sel], true)}</main>`;
+  ${tabla(sel, estado.datos[sel], true)}</main></div>`;
 }
 
 //  ENRUTADOR
@@ -95,8 +104,7 @@ function pintar() {
   enlazar(ruta);
 }
 function enlazar(ruta) {
-  const s = document.getElementById('sel');
-  if (s) s.onchange = () => { sel = s.value; campo = valor = ''; editando = null; pintar(); };
+  document.querySelectorAll('[data-t]').forEach(a => a.onclick = ev => { ev.preventDefault(); sel = a.dataset.t; campo = valor = ''; editando = null; pintar(); });
   if (ruta === 'login') {
     const f = document.getElementById('f');
     const datos = () => Object.fromEntries(new FormData(f).entries());
