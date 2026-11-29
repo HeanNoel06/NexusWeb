@@ -144,3 +144,4 @@ input.tab{display:none}
 .demo{font-size:.78rem;color:var(--gris);background:#f5f7fb;border-radius:10px;padding:10px 12px;margin-top:6px}
 .logo img{width:36px;height:36px;filter:drop-shadow(0 0 8px #22d3ee88)}
 .logo-grande{width:96px;height:96px;margin-bottom:6px;filter:drop-shadow(0 0 22px #22d3ee88)}
+.mini{width:64px;height:48px;object-fit:cover;border-radius:8px;display:block;background:var(--noche);margin-bottom:4px}td .mini{margin:0}

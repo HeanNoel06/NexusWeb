@@ -38,8 +38,26 @@ try {
             header('Location: ' . $volver); exit;
         }
         if ($accion === 'guardar') {
-            $valores = []; $errores = [];
+            $valores = []; $errores = []; $subida = null;
             foreach ($editables as $c) {
+                //  CAMPO imagen: SE SUBE UN ARCHIVO
+                if ($c['nombre'] === 'imagen') {
+                    $a = $_FILES['f_imagen'] ?? null;
+                    if (!$a || $a['error'] === UPLOAD_ERR_NO_FILE) {
+                        if (($_POST['id'] ?? '') === '') $valores['imagen'] = null;   // al modificar sin archivo, se conserva la anterior
+                        continue;
+                    }
+                    $permitidos = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+                    $info = $a['error'] === UPLOAD_ERR_OK ? @getimagesize($a['tmp_name']) : false;
+                    if (!$info || $a['size'] > 2 * 1024 * 1024 || !isset($permitidos[$info['mime']])) {
+                        $errores[] = 'imagen debe ser JPG, PNG, WEBP o GIF de máximo 2 MB';
+                        continue;
+                    }
+                    $nombre_img = bin2hex(random_bytes(8)) . '.' . $permitidos[$info['mime']];
+                    $subida = [$a['tmp_name'], $nombre_img];
+                    $valores['imagen'] = $nombre_img;
+                    continue;
+                }
                 $v = trim($_POST['f_' . $c['nombre']] ?? '');
                 $obligatorio = $c['nulo'] === 'NO' && $c['def'] === null;
                 if ($v === '' && $obligatorio) $errores[] = $c['nombre'] . ' es obligatorio';
@@ -53,6 +71,10 @@ try {
                 $_SESSION['form'] = ['v' => $valores, 'id' => $id];
                 mensaje('error', 'Revisa los datos: ' . implode('; ', $errores) . '.');
                 header('Location: ' . $volver . ($id !== '' ? '&editar=' . urlencode($id) : '')); exit;
+            }
+            if ($subida && !move_uploaded_file($subida[0], __DIR__ . '/img/productos/' . $subida[1])) {
+                mensaje('error', 'No se pudo guardar la imagen.');
+                header('Location: ' . $volver); exit;
             }
             $nombres = array_keys($valores);
             $tipos = str_repeat('s', count($nombres));
@@ -70,6 +92,8 @@ try {
                 }
                 unset($_SESSION['form']);
             } catch (mysqli_sql_exception $e) {
+                if ($subida) @unlink(__DIR__ . '/img/productos/' . $subida[1]);
+                unset($valores['imagen']);
                 $_SESSION['form'] = ['v' => $valores, 'id' => $id];
                 mensaje('error', texto_error($e));
                 header('Location: ' . $volver . ($id !== '' ? '&editar=' . urlencode($id) : '')); exit;
@@ -102,7 +126,7 @@ encabezado('Administración');
 <?php else: ?>
 <section class="panel">
   <h2><?= $editando !== null ? 'Modificar registro ' . esc($editando) : 'Nuevo registro' ?></h2>
-  <form method="post" class="rejilla">
+  <form method="post" class="rejilla" enctype="multipart/form-data">
     <?= campo_token() ?>
     <input type="hidden" name="accion" value="guardar">
     <input type="hidden" name="id" value="<?= esc($editando ?? '') ?>">
@@ -111,7 +135,11 @@ encabezado('Administración');
         $val = $actual[$c['nombre']] ?? '';
         $tipo = in_array($c['tipo'], ['int','tinyint','smallint','bigint','decimal','float','double']) ? 'number' : 'text';
         $paso = in_array($c['tipo'], ['decimal','float','double']) ? ' step="any"' : '';
-        if ($c['tipo'] === 'text' || ($c['largo'] && $c['largo'] > 120)) { ?>
+        if ($c['nombre'] === 'imagen') { ?>
+      <label>imagen (foto, máx. 2 MB)
+        <?php if ($val !== '') echo '<img class="mini" src="img/productos/' . esc($val) . '" alt="">'; ?>
+        <input type="file" name="f_imagen" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+    <?php } elseif ($c['tipo'] === 'text' || ($c['largo'] && $c['largo'] > 120)) { ?>
       <label><?= esc($c['nombre']) ?><?= $obl ? ' *' : '' ?><textarea name="f_<?= esc($c['nombre']) ?>" rows="2"><?= esc($val) ?></textarea></label>
     <?php } else { ?>
       <label><?= esc($c['nombre']) ?><?= $obl ? ' *' : '' ?><input type="<?= $tipo ?>"<?= $paso ?> name="f_<?= esc($c['nombre']) ?>" value="<?= esc($val) ?>"<?= $c['largo'] ? ' maxlength="' . (int)$c['largo'] . '"' : '' ?> placeholder="<?= esc($c['tipo']) ?>"></label>
@@ -128,7 +156,11 @@ encabezado('Administración');
   <tr><?php foreach ($cols as $c) echo '<th>' . esc($c['nombre']) . '</th>'; ?><?= $pk ? '<th>Acciones</th>' : '' ?></tr>
   <?php foreach ($filas as $f): ?>
     <tr>
-      <?php foreach ($cols as $c) echo '<td>' . ($f[$c['nombre']] === null ? '<i>NULL</i>' : esc($f[$c['nombre']])) . '</td>'; ?>
+      <?php foreach ($cols as $c) {
+          $x = $f[$c['nombre']];
+          if ($x !== null && $c['nombre'] === 'imagen') echo '<td><img class="mini" src="img/productos/' . esc($x) . '" alt="' . esc($x) . '"></td>';
+          else echo '<td>' . ($x === null ? '<i>NULL</i>' : esc($x)) . '</td>';
+      } ?>
       <?php if ($pk): $id = $f[$pk]; ?>
       <td class="acc">
         <a class="boton chico" href="admin.php?t=<?= urlencode($t) ?>&editar=<?= urlencode($id) ?>">Editar</a>
