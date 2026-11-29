@@ -1,40 +1,58 @@
 <?php
 require 'lib.php';
 require 'config.php';
-//  SI YA HAY SESION, IR AL MENU
+require 'tienda/config.php';
+//  SI YA HAY SESION, IR A SU LUGAR
 if (!empty($_SESSION['conn'])) { header('Location: menu.php'); exit; }
+if (!empty($_SESSION['cliente'])) { header('Location: tienda/index.php'); exit; }
 
-$v = ['srv' => ADMIN_SERVIDOR, 'puerto' => ADMIN_PUERTO, 'bd' => ADMIN_BD, 'usuario' => ADMIN_USUARIO];
+$v = ['srv' => ADMIN_SERVIDOR, 'puerto' => ADMIN_PUERTO, 'bd' => ADMIN_BD];
+$abrir_datos = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    revisar_token();
     //  CAMPO VACIO = DATO GUARDADO EN config.php
     foreach ($v as $k => $por_defecto) $v[$k] = trim($_POST[$k] ?? '') ?: $por_defecto;
+    $usuario = trim($_POST['usuario'] ?? '');
     $clave = $_POST['clave'] ?? '';
-    if ($clave === '' && $v['usuario'] === ADMIN_USUARIO) $clave = ADMIN_CLAVE;
-    $admin = true;
-    if ($v['srv'] === '' || $v['bd'] === '' || $v['usuario'] === '' || $clave === '') {
-        mensaje('error', 'Llena todos los campos.');
-    } elseif (!ctype_digit($v['puerto']) || $v['puerto'] < 1 || $v['puerto'] > 65535) {
-        mensaje('error', 'El puerto debe ser un número entre 1 y 65535.');
-    } elseif (strtolower($v['usuario']) === 'root') {
-        mensaje('error', 'No se permite entrar con el usuario root. Usa un usuario con permisos limitados.');
+    if (!ctype_digit($v['puerto']) || $v['puerto'] < 1 || $v['puerto'] > 65535) {
+        mensaje('error', 'El puerto debe ser un número entre 1 y 65535.'); $abrir_datos = true;
+    } elseif (($_POST['accion'] ?? '') === 'probar') {
+        try {
+            abrir($v['srv'], $v['puerto'], $v['bd'], ADMIN_USUARIO, ADMIN_CLAVE)->close();
+            mensaje('ok', 'Conexión exitosa con ' . $v['bd'] . '.');
+        } catch (mysqli_sql_exception $e) { mensaje('error', 'Error de conexión: ' . texto_error($e)); }
+        $abrir_datos = true;
+    } elseif ($usuario === '' || $clave === '') {
+        mensaje('error', 'Escribe tu usuario y tu contraseña.');
+    } elseif (strtolower($usuario) === 'root') {
+        mensaje('error', 'No se permite entrar con el usuario root.');
     } else {
         try {
-            $m = abrir($v['srv'], $v['puerto'], $v['bd'], $v['usuario'], $clave);
+            //  BUSCAR LA CUENTA Y REVISAR LA CONTRASEÑA
+            $m = abrir($v['srv'], $v['puerto'], $v['bd'], TIENDA_USUARIO, TIENDA_CLAVE);
+            $st = $m->prepare('SELECT c.contrasena, c.rol, c.id_usuario, u.nombre FROM Cuenta c LEFT JOIN Usuario u ON u.id_usuario = c.id_usuario WHERE c.usuario = ?');
+            $st->bind_param('s', $usuario); $st->execute();
+            $c = $st->get_result()->fetch_assoc();
             $m->close();
-            if (($_POST['accion'] ?? '') === 'probar') {
-                mensaje('ok', 'Conexión exitosa con ' . $v['bd'] . '.');
+            if (!$c || !password_verify($clave, $c['contrasena'])) {
+                mensaje('error', 'Usuario o contraseña incorrectos.');
+            } elseif ($c['rol'] === 'administrador') {
+                abrir($v['srv'], $v['puerto'], $v['bd'], ADMIN_USUARIO, ADMIN_CLAVE)->close();
+                session_regenerate_id(true);
+                $_SESSION['conn'] = $v + ['usuario' => ADMIN_USUARIO, 'clave' => ADMIN_CLAVE];
+                mensaje('ok', 'Bienvenido, administrador.');
+                header('Location: menu.php'); exit;
             } else {
                 session_regenerate_id(true);
-                $_SESSION['conn'] = $v + ['clave' => $clave];
-                mensaje('ok', 'Bienvenido, ' . $v['usuario'] . '.');
-                header('Location: menu.php'); exit;
+                $_SESSION['cliente'] = ['id' => $c['id_usuario'], 'nombre' => $c['nombre']];
+                mensaje('ok', 'Hola, ' . $c['nombre'] . '.');
+                header('Location: tienda/index.php'); exit;
             }
         } catch (mysqli_sql_exception $e) {
-            mensaje('error', 'Error de conexión: ' . texto_error($e));
+            mensaje('error', 'Error de conexión: ' . texto_error($e)); $abrir_datos = true;
         }
     }
 }
-$admin = $admin ?? false;
 encabezado('Acceso', false);
 ?>
 <div class="portada">
@@ -48,41 +66,28 @@ encabezado('Acceso', false);
     </div>
   </section>
   <section class="acceso">
-    <h2>Bienvenido a NEXUS</h2>
-    <p class="sub">Elige cómo quieres entrar.</p>
+    <h2>Iniciar sesión</h2>
+    <p class="sub">Entra con tu usuario. El sistema te lleva a tu lugar.</p>
     <?php mostrar_mensaje(); ?>
-    <input class="tab" type="radio" name="modo" id="t-cli" <?= $admin ? '' : 'checked' ?>>
-    <input class="tab" type="radio" name="modo" id="t-adm" <?= $admin ? 'checked' : '' ?>>
-    <div class="tabs"><label for="t-cli">Soy cliente</label><label for="t-adm">Administrador</label></div>
-
-    <div class="pn p-cli">
-      <form method="post" action="tienda/cliente.php" autocomplete="off">
-        <?= campo_token() ?><input type="hidden" name="accion" value="entrar"><input type="hidden" name="ir" value="catalogo">
-        <label>Correo<input type="email" name="correo" placeholder="tucorreo@mail.com" required></label>
-        <div class="botones"><button>Entrar a la tienda</button></div>
-      </form>
-      <p class="sub" style="margin-top:18px"><a href="tienda/cliente.php">Crear cuenta</a> · <a href="tienda/index.php">Ver catálogo sin entrar</a></p>
-    </div>
-
-    <div class="pn p-adm">
-      <form method="post" autocomplete="off">
-        <p class="sub">Entra con la cuenta del sistema. Los datos de conexión ya están guardados.</p>
-        <details class="avanzado" <?= $admin ? 'open' : '' ?>>
-          <summary>Datos de conexión</summary>
-          <div class="dos">
-            <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>"></label>
-            <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" inputmode="numeric"></label>
-          </div>
-          <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>"></label>
-          <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>"></label>
-          <label>Contraseña<input name="clave" type="password" placeholder="Usar la guardada" autocomplete="new-password"></label>
-        </details>
-        <div class="botones">
-          <button name="accion" value="probar" class="sec">Probar conexión</button>
-          <button name="accion" value="entrar">Conectar</button>
+    <form method="post" autocomplete="off">
+      <?= campo_token() ?>
+      <label>Usuario o correo<input name="usuario" required autofocus></label>
+      <label>Contraseña<input name="clave" type="password"></label>
+      <details class="avanzado" <?= $abrir_datos ? 'open' : '' ?>>
+        <summary>Datos de conexión</summary>
+        <div class="dos">
+          <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>"></label>
+          <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" inputmode="numeric"></label>
         </div>
-      </form>
-    </div>
+        <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>"></label>
+      </details>
+      <div class="botones">
+        <button name="accion" value="probar" class="sec" formnovalidate>Probar conexión</button>
+        <button name="accion" value="entrar">Entrar</button>
+      </div>
+    </form>
+    <p class="sub" style="margin-top:18px">¿Primera vez? <a href="tienda/cliente.php">Crear cuenta de cliente</a> · <a href="tienda/index.php">Ver catálogo</a></p>
+    <p class="demo">Demo · administrador: <b>admin</b> / Admin_2026! · cliente: <b>ana.lopez@mail.com</b> / Cliente_2026!</p>
   </section>
 </div>
 <?php pie(); ?>

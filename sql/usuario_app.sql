@@ -15,6 +15,7 @@ CREATE USER IF NOT EXISTS 'nexus_tienda'@'localhost' IDENTIFIED BY 'Nexus_Tienda
 GRANT SELECT ON nexus_DB.Producto TO 'nexus_tienda'@'localhost';
 GRANT SELECT, UPDATE ON nexus_DB.Inventario TO 'nexus_tienda'@'localhost';
 GRANT SELECT, INSERT ON nexus_DB.Usuario TO 'nexus_tienda'@'localhost';
+GRANT SELECT, INSERT ON nexus_DB.Cuenta TO 'nexus_tienda'@'localhost';
 GRANT SELECT, INSERT ON nexus_DB.Venta TO 'nexus_tienda'@'localhost';
 GRANT SELECT, INSERT ON nexus_DB.Detalle_Venta TO 'nexus_tienda'@'localhost';
 FLUSH PRIVILEGES;

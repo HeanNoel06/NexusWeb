@@ -26,13 +26,13 @@ function cabecera($titulo) {
     echo '<nav><a href="index.php">Catálogo</a><a href="mis_compras.php">Mis compras</a><a href="carrito.php">Carrito' . ($n ? ' <b class="num">' . $n . '</b>' : '') . '</a></nav>';
     echo '<div class="cliente">';
     if ($cli) echo 'Hola, ' . esc($cli['nombre']) . ' · <a href="cliente.php?salir=1">Salir</a>';
-    else echo '<a href="cliente.php">Entrar</a>';
-    echo ' <a class="admin" href="../index.php">Administración</a></div></header><main class="contenido">';
+    else echo '<a class="admin" href="../index.php">Iniciar sesión</a>';
+    echo '</div></header><main class="contenido">';
     mostrar_mensaje();
 }
 
 function pie_tienda() { echo '</main><footer class="pie">NEXUS · Taller de Bases de Datos · ITE</footer></body></html>'; }
 
 function exigir_cliente() {
-    if (empty($_SESSION['cliente'])) { mensaje('error', 'Entra con tu correo para continuar.'); header('Location: cliente.php'); exit; }
+    if (empty($_SESSION['cliente'])) { mensaje('error', 'Inicia sesión para continuar.'); header('Location: ../index.php'); exit; }
 }

@@ -111,8 +111,8 @@ try {
     <h2>Resumen</h2>
     <div class="renglon"><span>Total</span><strong class="precio grande"><?= dinero($total) ?></strong></div>
     <?php if (empty($_SESSION['cliente'])): ?>
-      <p class="sub">Para comprar necesitas entrar con tu correo.</p>
-      <a class="btn lleno" href="cliente.php">Entrar para comprar</a>
+      <p class="sub">Para comprar necesitas iniciar sesión.</p>
+      <a class="btn lleno" href="../index.php">Iniciar sesión para comprar</a>
     <?php else: ?>
       <form method="post" class="formulario"><?= campo_token() ?><input type="hidden" name="accion" value="comprar">
         <label>Método de pago<select name="metodo_pago" required><?php foreach ($metodos as $x): ?><option><?= $x ?></option><?php endforeach; ?></select></label>

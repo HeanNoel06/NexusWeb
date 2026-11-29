@@ -12,6 +12,14 @@ CREATE TABLE Usuario (
   apellido_m VARCHAR(50),
   correo VARCHAR(100) NOT NULL UNIQUE
 );
+CREATE TABLE Cuenta (
+  id_cuenta INT AUTO_INCREMENT PRIMARY KEY,
+  usuario VARCHAR(100) NOT NULL UNIQUE,
+  contrasena VARCHAR(100) NOT NULL,
+  rol VARCHAR(20) NOT NULL,
+  id_usuario INT,
+  FOREIGN KEY (id_usuario) REFERENCES Usuario(id_usuario) ON DELETE CASCADE
+);
 CREATE TABLE Producto (
   id_producto INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(80) NOT NULL,
@@ -110,6 +118,9 @@ INSERT INTO Usuario (nombre, apellido_p, apellido_m, correo) VALUES
 ('Diego','Flores','Mora','diego.flores@mail.com'),
 ('Paola','Reyes','Luna','paola.reyes@mail.com'),
 ('Raúl','Herrera','Salas','raul.herrera@mail.com');
+-- Cuentas de acceso (contraseñas guardadas con hash). admin: Admin_2026!  clientes: Cliente_2026!
+INSERT INTO Cuenta (usuario, contrasena, rol, id_usuario) VALUES ('admin','$2y$10$5ApRREVpdrJoxya487t3p.npTnM2aQZ4IimCKRxIy6MsEJUBlEuLG','administrador',NULL);
+INSERT INTO Cuenta (usuario, contrasena, rol, id_usuario) SELECT correo,'$2y$10$jRPXJT2aBWU2WmTUrpVNPOVo1PhY9mLcD0iri3hJP5u6NTr2VxdZ2','cliente',id_usuario FROM Usuario;
 INSERT INTO Producto (nombre, descripcion, categoria, precio, estado, imagen) VALUES
 ('Gateway NEXUS','Puerta de enlace para la red de emergencia','Gateway',2499.00,'Activo','gateway.svg'),
 ('Nodo NEXUS','Dispositivo portátil de comunicación','Dispositivo',899.00,'Activo','nodo.svg'),

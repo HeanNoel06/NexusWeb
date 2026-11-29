@@ -56,7 +56,7 @@ function revisar_token() {
 
 //  TABLAS Y COLUMNAS (se leen de la base de datos)
 function lista_tablas($m) {
-    $r = $m->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME");
+    $r = $m->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> 'Cuenta' ORDER BY TABLE_NAME");
     return array_column($r->fetch_all(MYSQLI_ASSOC), 'TABLE_NAME');
 }
 

@@ -45,3 +45,8 @@ TIENDA DEL CLIENTE (Windows)
 3. Arrancar:         C:\xampp\php\php.exe -S localhost:8000
 4. Administrador:    http://localhost:8000          (usuario nexus_app)
 5. Cliente (tienda): http://localhost:8000/tienda/  (usa nexus_tienda, ya configurado en tienda\config.php)
+
+INICIO DE SESION UNICO
+Administrador: usuario admin / contraseña Admin_2026!   (va al panel de administración)
+Cliente:       ana.lopez@mail.com / Cliente_2026!        (va a la tienda)
+Las contraseñas se guardan con hash en la tabla Cuenta (no aparece en el panel).
