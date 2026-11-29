@@ -21,8 +21,8 @@ function cabecera($titulo) {
     $cli = $_SESSION['cliente'] ?? null;
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<title>' . esc($titulo) . ' · NEXUS Tienda</title>';
-    echo '<link rel="stylesheet" href="../css/estilo.css"><link rel="stylesheet" href="../css/tienda.css"></head><body class="tienda">';
-    echo '<header class="barra"><a class="logo" href="index.php"><span class="punto"></span>NEXUS</a>';
+    echo '<link rel="icon" href="../img/logo.svg"><link rel="stylesheet" href="../css/estilo.css"><link rel="stylesheet" href="../css/tienda.css"></head><body class="tienda">';
+    echo '<header class="barra"><a class="logo" href="index.php"><img src="../img/logo.svg" alt="">NEXUS</a>';
     echo '<nav><a href="index.php">Catálogo</a><a href="mis_compras.php">Mis compras</a><a href="carrito.php">Carrito' . ($n ? ' <b class="num">' . $n . '</b>' : '') . '</a></nav>';
     echo '<div class="cliente">';
     if ($cli) echo 'Hola, ' . esc($cli['nombre']) . ' · <a href="cliente.php?salir=1">Salir</a>';
@@ -31,7 +31,7 @@ function cabecera($titulo) {
     mostrar_mensaje();
 }
 
-function pie_tienda() { echo '</main><footer class="pie">NEXUS · Taller de Bases de Datos · ITE</footer></body></html>'; }
+function pie_tienda() { echo '</main><footer class="pie">NEXUS · Instituto Tecnológico de Ensenada</footer></body></html>'; }
 
 function exigir_cliente() {
     if (empty($_SESSION['cliente'])) { mensaje('error', 'Inicia sesión para continuar.'); header('Location: ../index.php'); exit; }

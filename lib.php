@@ -89,13 +89,13 @@ function icono($n) {
 function encabezado($titulo, $menu = true) {
     $pag = basename($_SERVER['SCRIPT_NAME']);
     echo '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
-    echo '<title>' . esc($titulo) . ' · NEXUS</title>';
+    echo '<link rel="icon" href="img/logo.svg"><title>' . esc($titulo) . ' · NEXUS</title>';
     echo '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">';
     echo '<link rel="stylesheet" href="css/estilo.css"></head><body class="' . ($menu ? 'con-menu' : 'sin-menu') . '">';
     if ($menu) {
         $c = $_SESSION['conn'];
         $enlaces = ['menu.php' => ['Inicio', 'inicio'], 'consulta.php' => ['Consulta', 'buscar'], 'admin.php' => ['Administración', 'editar']];
-        echo '<aside class="lateral"><a class="logo" href="menu.php"><span class="punto"></span>NEXUS</a><nav>';
+        echo '<aside class="lateral"><a class="logo" href="menu.php"><img src="img/logo.svg" alt="">NEXUS</a><nav>';
         foreach ($enlaces as $url => [$txt, $ic]) echo '<a href="' . $url . '"' . ($pag === $url ? ' class="activo"' : '') . '>' . icono($ic) . $txt . '</a>';
         echo '</nav><div class="quien"><div class="avatar">' . esc(strtoupper(substr($c['usuario'], 0, 1))) . '</div><div><b>' . esc($c['usuario']) . '</b><small>' . esc($c['bd']) . '</small></div></div>';
         echo '<a class="salir" href="salir.php">' . icono('salir') . 'Cerrar sesión</a></aside>';

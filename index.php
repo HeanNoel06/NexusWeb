@@ -59,7 +59,7 @@ encabezado('Acceso', false);
   <section class="hero">
     <div class="fondos"><span style="background-image:url(img/inundacion.jpg)"></span><span style="background-image:url(img/bomberos.jpg)"></span><span style="background-image:url(img/sismo.jpg)"></span><span style="background-image:url(img/rescate.jpg)"></span></div>
     <div class="hero-txt">
-      <span class="etiqueta">Taller de Bases de Datos</span>
+      <img class="logo-grande" src="img/logo.svg" alt="Logo de NEXUS">
       <h1>NEXUS</h1>
       <p>Gestión de productos, inventario, usuarios y ventas, conectada a la red de comunicación de emergencia.</p>
       <ul><li>Conexión segura sin usuario root</li><li>Consultas parametrizadas</li><li>Validación de datos en cada registro</li></ul>

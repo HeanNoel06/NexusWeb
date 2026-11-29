@@ -1,4 +1,4 @@
-NEXUS WEB - Proyecto final, Taller de Bases de Datos (PHP + HTML + MariaDB)
+NEXUS WEB - Proyecto final (PHP + HTML + MariaDB)
 
 1. PREPARAR (una sola vez, en Arch Linux)
    sudo pacman -S php
