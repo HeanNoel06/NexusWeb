@@ -1,13 +1,15 @@
 <?php
 require 'lib.php';
+require 'config.php';
 //  SI YA HAY SESION, IR AL MENU
 if (!empty($_SESSION['conn'])) { header('Location: menu.php'); exit; }
 
-$v = ['srv' => '127.0.0.1', 'puerto' => '3306', 'bd' => 'nexus_DB', 'usuario' => 'nexus_app'];
-$clave_demo = 'Nexus_App_2026!';
+$v = ['srv' => ADMIN_SERVIDOR, 'puerto' => ADMIN_PUERTO, 'bd' => ADMIN_BD, 'usuario' => ADMIN_USUARIO];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    foreach ($v as $k => $_) $v[$k] = trim($_POST[$k] ?? '');
+    //  CAMPO VACIO = DATO GUARDADO EN config.php
+    foreach ($v as $k => $por_defecto) $v[$k] = trim($_POST[$k] ?? '') ?: $por_defecto;
     $clave = $_POST['clave'] ?? '';
+    if ($clave === '' && $v['usuario'] === ADMIN_USUARIO) $clave = ADMIN_CLAVE;
     $admin = true;
     if ($v['srv'] === '' || $v['bd'] === '' || $v['usuario'] === '' || $clave === '') {
         mensaje('error', 'Llena todos los campos.');
@@ -64,13 +66,17 @@ encabezado('Acceso', false);
 
     <div class="pn p-adm">
       <form method="post" autocomplete="off">
-        <div class="dos">
-          <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>" required></label>
-          <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" required inputmode="numeric"></label>
-        </div>
-        <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>" required></label>
-        <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>" required></label>
-        <label>Contraseña<input name="clave" type="password" value="<?= esc($clave_demo) ?>" required></label>
+        <p class="sub">Entra con la cuenta del sistema. Los datos de conexión ya están guardados.</p>
+        <details class="avanzado" <?= $admin ? 'open' : '' ?>>
+          <summary>Datos de conexión</summary>
+          <div class="dos">
+            <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>"></label>
+            <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" inputmode="numeric"></label>
+          </div>
+          <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>"></label>
+          <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>"></label>
+          <label>Contraseña<input name="clave" type="password" placeholder="Usar la guardada" autocomplete="new-password"></label>
+        </details>
         <div class="botones">
           <button name="accion" value="probar" class="sec">Probar conexión</button>
           <button name="accion" value="entrar">Conectar</button>

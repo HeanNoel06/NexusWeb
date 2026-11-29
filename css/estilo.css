@@ -137,3 +137,7 @@ input.tab{display:none}
 .pn{display:none}
 #t-cli:checked ~ .p-cli,#t-adm:checked ~ .p-adm{display:block}
 .acceso a{color:#4f46e5;font-weight:600;text-decoration:none}.acceso a:hover{text-decoration:underline}
+.avanzado{border:1px solid var(--borde);border-radius:12px;padding:12px 14px}
+.avanzado summary{cursor:pointer;font-weight:600;color:var(--gris);font-size:.9rem}
+.avanzado[open] summary{margin-bottom:12px}
+.avanzado[open]{display:flex;flex-direction:column;gap:14px}
