@@ -30,6 +30,7 @@ function texto_error($e) {
         case 1044: case 1142: case 1143: return 'Este usuario no tiene permiso para esa operación.';
         case 1451: return 'No se puede eliminar: otros registros dependen de este.';
         case 1452: return 'El dato no existe en la tabla relacionada (llave foránea).';
+        case 1146: case 1054: return 'La base de datos está desactualizada. Vuelve a cargar sql/nexus_DB.sql y sql/usuario_app.sql.';
         case 1062: return 'Ya existe un registro con ese valor único.';
         default: return 'Ocurrió un error en la base de datos (código ' . $e->getCode() . ').';
     }
