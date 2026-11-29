@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 abrir($v['srv'], $v['puerto'], $v['bd'], ADMIN_USUARIO, ADMIN_CLAVE)->close();
                 session_regenerate_id(true);
                 $_SESSION['conn'] = $v + ['usuario' => ADMIN_USUARIO, 'clave' => ADMIN_CLAVE];
+                $_SESSION['admin'] = $usuario;
                 mensaje('ok', 'Bienvenido, administrador.');
                 header('Location: menu.php'); exit;
             } else {

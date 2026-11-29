@@ -12,7 +12,7 @@ try {
 }
 encabezado('Menú principal');
 ?>
-<div class="banner" style="--img:url(../img/rescate.jpg)"><span class="etiqueta">Panel</span><h1>Hola, <?= esc($_SESSION['conn']['usuario']) ?></h1>
+<div class="banner" style="--img:url(../img/rescate.jpg)"><span class="etiqueta">Panel</span><h1>Hola, <?= esc($_SESSION['admin'] ?? $_SESSION['conn']['usuario']) ?></h1>
 <p class="sub">Estás conectado a <b><?= esc($_SESSION['conn']['bd']) ?></b>. ¿Qué quieres hacer hoy?</p></div>
 <div class="datos">
   <div class="dato"><small>Usuario conectado</small><b><?= esc($quien) ?></b></div>
@@ -23,6 +23,7 @@ encabezado('Menú principal');
 <div class="tarjetas">
   <a class="tarjeta" href="consulta.php"><span class="foto-wrap"><span class="foto" style="--img:url(../img/botiquin_tactico.jpg)"></span></span><div class="cuerpo"><span class="ic"><?= icono('buscar') ?></span><h2>Consulta de información</h2><p>Ver los registros de una tabla, buscar por un campo y actualizar la vista.</p><em>Abrir módulo</em></div></a>
   <a class="tarjeta" href="admin.php"><span class="foto-wrap"><span class="foto" style="--img:url(../img/botiquin_rojo.jpg)"></span></span><div class="cuerpo"><span class="ic"><?= icono('editar') ?></span><h2>Administración de registros</h2><p>Registrar, modificar y eliminar registros con validación de campos.</p><em>Abrir módulo</em></div></a>
+  <a class="tarjeta" href="admins.php"><span class="foto-wrap"><span class="foto" style="--img:url(../img/bomberos.jpg)"></span></span><div class="cuerpo"><span class="ic"><?= icono('persona') ?></span><h2>Administradores</h2><p>Ver, agregar, modificar y eliminar las cuentas de administrador.</p><em>Abrir módulo</em></div></a>
   <a class="tarjeta" href="salir.php"><span class="foto-wrap"><span class="foto" style="--img:url(../img/inundacion.jpg)"></span></span><div class="cuerpo"><span class="ic"><?= icono('salir') ?></span><h2>Salir</h2><p>Cerrar la sesión y desconectarse de MariaDB.</p><em>Cerrar sesión</em></div></a>
 </div>
 <?php pie(); ?>

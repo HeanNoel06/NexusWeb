@@ -82,7 +82,8 @@ function icono($n) {
           'editar' => 'M4 20h4L19 9l-4-4L4 16zm9-13l4 4',
           'salir'  => 'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9',
           'tabla'  => 'M4 5h16v14H4zM4 10h16M10 5v14',
-          'mas'    => 'M12 5v14M5 12h14'];
+          'mas'    => 'M12 5v14M5 12h14',
+          'persona' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'];
     return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' . $d[$n] . '"/></svg>';
 }
 
@@ -95,10 +96,10 @@ function encabezado($titulo, $menu = true) {
     echo '<link rel="stylesheet" href="css/estilo.css"></head><body class="' . ($menu ? 'con-menu' : 'sin-menu') . '">';
     if ($menu) {
         $c = $_SESSION['conn'];
-        $enlaces = ['menu.php' => ['Inicio', 'inicio'], 'consulta.php' => ['Consulta', 'buscar'], 'admin.php' => ['Administración', 'editar']];
+        $enlaces = ['menu.php' => ['Inicio', 'inicio'], 'consulta.php' => ['Consulta', 'buscar'], 'admin.php' => ['Administración', 'editar'], 'admins.php' => ['Administradores', 'persona']];
         echo '<aside class="lateral"><a class="logo" href="menu.php"><img src="img/logo.svg" alt="">NEXUS</a><nav>';
         foreach ($enlaces as $url => [$txt, $ic]) echo '<a href="' . $url . '"' . ($pag === $url ? ' class="activo"' : '') . '>' . icono($ic) . $txt . '</a>';
-        echo '</nav><div class="quien"><div class="avatar">' . esc(strtoupper(substr($c['usuario'], 0, 1))) . '</div><div><b>' . esc($c['usuario']) . '</b><small>' . esc($c['bd']) . '</small></div></div>';
+        echo '</nav><div class="quien"><div class="avatar">' . esc(strtoupper(substr($_SESSION['admin'] ?? $c['usuario'], 0, 1))) . '</div><div><b>' . esc($_SESSION['admin'] ?? $c['usuario']) . '</b><small>' . esc($c['bd']) . '</small></div></div>';
         echo '<a class="salir" href="salir.php">' . icono('salir') . 'Cerrar sesión</a></aside>';
     }
     echo '<main>';
