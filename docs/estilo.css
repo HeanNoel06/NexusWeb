@@ -131,5 +131,5 @@ i{color:#98a2b3;font-style:normal;background:#f2f4f7;padding:2px 8px;border-radi
 .demo{background:#fef3c7;color:#92400e;text-align:center;padding:8px 12px;font-size:.85rem;font-weight:600;position:relative;z-index:60}
 .con-menu{min-height:calc(100vh - 36px)}.lateral{height:calc(100vh - 36px);top:36px}
 .portada{min-height:calc(100vh - 36px)}
-.logo img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 18px #22d3ee66}
-.logo-grande{width:84px;height:84px;border-radius:22px;box-shadow:0 12px 40px #22d3ee55;margin-bottom:8px}
+.logo img{width:36px;height:36px;filter:drop-shadow(0 0 8px #22d3ee88)}
+.logo-grande{width:96px;height:96px;margin-bottom:6px;filter:drop-shadow(0 0 22px #22d3ee88)}
