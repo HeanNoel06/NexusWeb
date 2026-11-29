@@ -38,3 +38,10 @@ RESPALDO DE LA BASE (para que el equipo vea los mismos datos en MariaDB)
 DEMO EN LINEA (GitHub Pages)
  La carpeta docs/ tiene una demo estática con datos de ejemplo (no usa PHP ni MariaDB), solo para ver las pantallas.
  Usuario: nexus_app   Contraseña: Nexus_App_2026!
+
+TIENDA DEL CLIENTE (Windows)
+1. Cargar la base:   mariadb -u root -p < sql\nexus_DB.sql
+2. Crear usuarios:   mariadb -u root -p < sql\usuario_app.sql   (crea nexus_app y nexus_tienda)
+3. Arrancar:         C:\xampp\php\php.exe -S localhost:8000
+4. Administrador:    http://localhost:8000          (usuario nexus_app)
+5. Cliente (tienda): http://localhost:8000/tienda/  (usa nexus_tienda, ya configurado en tienda\config.php)

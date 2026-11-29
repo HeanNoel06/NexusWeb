@@ -59,6 +59,7 @@ encabezado('Acceso', false);
         <button name="accion" value="entrar">Conectar</button>
       </div>
     </form>
+    <p class="sub" style="margin-top:22px">¿Eres cliente? <a href="tienda/index.php">Ir a la tienda</a></p>
   </section>
 </div>
 <?php pie(); ?>

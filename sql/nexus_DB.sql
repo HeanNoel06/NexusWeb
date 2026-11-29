@@ -1,4 +1,5 @@
 -- NEXUS: base de datos reconstruida (11 tablas, 7 vistas y datos de prueba)
+SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS nexus_DB;
 CREATE DATABASE nexus_DB CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE nexus_DB;
@@ -17,7 +18,8 @@ CREATE TABLE Producto (
   descripcion VARCHAR(200),
   categoria VARCHAR(40) NOT NULL,
   precio DECIMAL(10,2) NOT NULL,
-  estado VARCHAR(20) NOT NULL DEFAULT 'Activo'
+  estado VARCHAR(20) NOT NULL DEFAULT 'Activo',
+  imagen VARCHAR(100)
 );
 CREATE TABLE Inventario (
   id_inventario INT AUTO_INCREMENT PRIMARY KEY,
@@ -108,17 +110,17 @@ INSERT INTO Usuario (nombre, apellido_p, apellido_m, correo) VALUES
 ('Diego','Flores','Mora','diego.flores@mail.com'),
 ('Paola','Reyes','Luna','paola.reyes@mail.com'),
 ('Raúl','Herrera','Salas','raul.herrera@mail.com');
-INSERT INTO Producto (nombre, descripcion, categoria, precio, estado) VALUES
-('Gateway NEXUS','Puerta de enlace para la red de emergencia','Gateway',2499.00,'Activo'),
-('Nodo NEXUS','Dispositivo portátil de comunicación','Dispositivo',899.00,'Activo'),
-('Nodo NEXUS Pro','Nodo con mayor alcance y batería','Dispositivo',1399.00,'Activo'),
-('Antena de largo alcance','Antena para ampliar la cobertura','Accesorio',450.00,'Activo'),
-('Batería de respaldo','Batería externa de 10000 mAh','Accesorio',350.00,'Activo'),
-('Panel solar','Panel de carga de 20 W','Accesorio',780.00,'Activo'),
-('Estuche rígido','Protege el nodo contra golpes y agua','Accesorio',220.00,'Activo'),
-('Botiquín táctico','Botiquín de primeros auxilios','Seguridad',650.00,'Activo'),
-('Cable USB-C','Cable de carga de 1 m','Accesorio',90.00,'Activo'),
-('Kit de instalación','Soportes y tornillos para gateway','Accesorio',180.00,'Descontinuado');
+INSERT INTO Producto (nombre, descripcion, categoria, precio, estado, imagen) VALUES
+('Gateway NEXUS','Puerta de enlace para la red de emergencia','Gateway',2499.00,'Activo','gateway.svg'),
+('Nodo NEXUS','Dispositivo portátil de comunicación','Dispositivo',899.00,'Activo','nodo.svg'),
+('Nodo NEXUS Pro','Nodo con mayor alcance y batería','Dispositivo',1399.00,'Activo','nodo_pro.svg'),
+('Antena de largo alcance','Antena para ampliar la cobertura','Accesorio',450.00,'Activo','antena.svg'),
+('Batería de respaldo','Batería externa de 10000 mAh','Accesorio',350.00,'Activo','bateria.svg'),
+('Panel solar','Panel de carga de 20 W','Accesorio',780.00,'Activo','panel_solar.svg'),
+('Estuche rígido','Protege el nodo contra golpes y agua','Accesorio',220.00,'Activo','estuche.svg'),
+('Botiquín táctico','Botiquín de primeros auxilios','Seguridad',650.00,'Activo','botiquin.jpg'),
+('Cable USB-C','Cable de carga de 1 m','Accesorio',90.00,'Activo','cable.svg'),
+('Kit de instalación','Soportes y tornillos para gateway','Accesorio',180.00,'Descontinuado','kit.svg');
 INSERT INTO Inventario (id_producto, cantidad, ubicacion) VALUES
 (1,15,'Almacén Ensenada'),(2,60,'Almacén Ensenada'),(3,25,'Almacén Ensenada'),(4,40,'Almacén Tijuana'),
 (5,80,'Almacén Tijuana'),(6,18,'Almacén Ensenada'),(7,100,'Almacén Tijuana'),(8,35,'Almacén Ensenada'),

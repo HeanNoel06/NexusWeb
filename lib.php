@@ -51,7 +51,7 @@ function token() {
 }
 function campo_token() { return '<input type="hidden" name="token" value="' . token() . '">'; }
 function revisar_token() {
-    if (!hash_equals($_SESSION['token'] ?? '', $_POST['token'] ?? '')) { http_response_code(400); exit('Solicitud no válida.'); }
+    if (empty($_SESSION['token']) || !hash_equals($_SESSION['token'], $_POST['token'] ?? '')) { http_response_code(400); exit('Solicitud no válida.'); }
 }
 
 //  TABLAS Y COLUMNAS (se leen de la base de datos)
