@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $c = $st->get_result()->fetch_assoc();
             $m->close();
             if (!$c || !password_verify($clave, $c['contrasena'])) {
-                mensaje('error', 'Usuario o contraseña incorrectos.');
+                mensaje('error', 'Usuario o contraseña incorrectos. Si aún no tienes cuenta, créala con el enlace de abajo.');
             } elseif ($c['rol'] === 'administrador') {
                 abrir($v['srv'], $v['puerto'], $v['bd'], ADMIN_USUARIO, ADMIN_CLAVE)->close();
                 session_regenerate_id(true);
@@ -90,7 +90,8 @@ encabezado('Acceso', false);
         <button name="accion" value="entrar">Entrar</button>
       </div>
     </form>
-    <p class="sub" style="margin-top:18px">¿Primera vez? <a href="tienda/cliente.php">Crear cuenta de cliente</a> · <a href="tienda/index.php">Ver catálogo</a></p>
+    <a class="boton sec crear" href="tienda/cliente.php">¿Primera vez? Crear cuenta de cliente</a>
+    <p class="sub" style="margin-top:14px;text-align:center"><a href="tienda/index.php">Ver el catálogo sin entrar</a></p>
     <p class="demo">Demo · administrador: <b>admin</b> / Admin_2026! · cliente: <b>ana.lopez@mail.com</b> / Cliente_2026!</p>
   </section>
 </div>

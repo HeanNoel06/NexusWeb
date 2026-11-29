@@ -145,3 +145,4 @@ input.tab{display:none}
 .logo img{width:36px;height:36px;filter:drop-shadow(0 0 8px #22d3ee88)}
 .logo-grande{width:96px;height:96px;margin-bottom:6px;filter:drop-shadow(0 0 22px #22d3ee88)}
 .mini{width:64px;height:48px;object-fit:cover;border-radius:8px;display:block;background:var(--noche);margin-bottom:4px}td .mini{margin:0}
+.acceso .boton.crear{justify-content:center;width:100%;margin-top:18px;color:#4f46e5;text-decoration:none}.acceso .boton.crear:hover{text-decoration:none}
