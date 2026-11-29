@@ -1,0 +1,36 @@
+NEXUS WEB - Proyecto final, Taller de Bases de Datos (PHP + HTML + MariaDB)
+
+1. PREPARAR (una sola vez, en Arch Linux)
+   sudo pacman -S php
+   Abre /etc/php/php.ini y quita el ";" de la línea:  extension=mysqli
+   sudo systemctl start mariadb
+
+2. CREAR EL USUARIO DE LA APP (no se usa root)
+   sudo mariadb < sql/usuario_app.sql
+   Usuario: nexus_app   Contraseña: Nexus_App_2026!   (puedes cambiarla en el archivo)
+
+3. ENCENDER LA APP (dentro de esta carpeta)
+   php -S localhost:8000
+   Abre en el navegador:  http://localhost:8000
+   Si "localhost" falla al conectar, usa 127.0.0.1 como servidor.
+
+REQUERIMIENTOS QUE CUBRE
+ 1. Acceso y conexión ........ index.php  (servidor, puerto, base, usuario, contraseña, Probar conexión, mensajes, salir.php)
+ 2. Menú principal ........... menu.php   (nombre, usuario conectado, módulos, salir)
+ 3. Consulta ................. consulta.php (tabla, buscar por un campo, botón Actualizar)
+ 4. Administración ........... admin.php  (agregar, modificar, eliminar, campos obligatorios, mensajes)
+ 5. Errores y seguridad ...... consultas parametrizadas, validación, try/catch, la contraseña nunca se muestra,
+                               bloquea el usuario root, token contra formularios falsos, usuario con permisos limitados.
+
+ARCHIVOS
+ lib.php (funciones comunes) · index.php · menu.php · consulta.php · admin.php · salir.php
+ css/estilo.css (diseño) · sql/usuario_app.sql (usuario de la app)
+
+NOTA
+ Las pantallas leen las columnas reales de cada tabla de nexus_DB, así que sirven para todas las tablas
+ (Usuario, Producto, Inventario, Venta...). Para el reporte puedes mostrar Producto o Usuario como módulo principal.
+
+RESPALDO DE LA BASE (para que el equipo vea los mismos datos en MariaDB)
+ En la laptop donde está nexus_DB:   sudo mariadb-dump nexus_DB > sql/nexus_DB.sql
+ En otra máquina:                     sudo mariadb < sql/nexus_DB.sql   y luego   sudo mariadb < sql/usuario_app.sql
+ Con Docker (opcional):               docker compose up   -> app en http://localhost:8000, servidor de conexión: db

@@ -1,0 +1,22 @@
+# Levanta MariaDB + la app web para todo el equipo:  docker compose up
+# Pon tu respaldo de la base en sql/nexus_DB.sql (ver LEEME) y se carga solo la primera vez.
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root_local_2026
+      MARIADB_DATABASE: nexus_DB
+    volumes:
+      - ./sql/nexus_DB.sql:/docker-entrypoint-initdb.d/1_nexus_DB.sql:ro
+      - ./sql/usuario_app.sql:/docker-entrypoint-initdb.d/2_usuario_app.sql:ro
+      - datos:/var/lib/mysql
+    ports: ["3306:3306"]
+  web:
+    image: php:8.3-cli
+    working_dir: /app
+    volumes: [".:/app"]
+    command: sh -c "docker-php-ext-install mysqli >/dev/null && php -S 0.0.0.0:8000"
+    ports: ["8000:8000"]
+    depends_on: [db]
+volumes:
+  datos:

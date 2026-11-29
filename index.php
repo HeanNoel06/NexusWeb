@@ -1,0 +1,53 @@
+<?php
+require 'lib.php';
+//  SI YA HAY SESION, IR AL MENU
+if (!empty($_SESSION['conn'])) { header('Location: menu.php'); exit; }
+
+$v = ['srv' => 'localhost', 'puerto' => '3306', 'bd' => 'nexus_DB', 'usuario' => ''];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($v as $k => $_) $v[$k] = trim($_POST[$k] ?? '');
+    $clave = $_POST['clave'] ?? '';
+    if ($v['srv'] === '' || $v['bd'] === '' || $v['usuario'] === '' || $clave === '') {
+        mensaje('error', 'Llena todos los campos.');
+    } elseif (!ctype_digit($v['puerto']) || $v['puerto'] < 1 || $v['puerto'] > 65535) {
+        mensaje('error', 'El puerto debe ser un número entre 1 y 65535.');
+    } elseif (strtolower($v['usuario']) === 'root') {
+        mensaje('error', 'No se permite entrar con el usuario root. Usa un usuario con permisos limitados.');
+    } else {
+        try {
+            $m = abrir($v['srv'], $v['puerto'], $v['bd'], $v['usuario'], $clave);
+            $m->close();
+            if (($_POST['accion'] ?? '') === 'probar') {
+                mensaje('ok', 'Conexión exitosa con ' . $v['bd'] . '.');
+            } else {
+                session_regenerate_id(true);
+                $_SESSION['conn'] = $v + ['clave' => $clave];
+                mensaje('ok', 'Bienvenido, ' . $v['usuario'] . '.');
+                header('Location: menu.php'); exit;
+            }
+        } catch (mysqli_sql_exception $e) {
+            mensaje('error', 'Error de conexión: ' . texto_error($e));
+        }
+    }
+}
+encabezado('Acceso', false);
+?>
+<section class="acceso">
+  <h1>NEXUS</h1>
+  <p class="sub">Sistema de gestión: productos, inventario, usuarios y ventas</p>
+  <?php mostrar_mensaje(); ?>
+  <form method="post" autocomplete="off">
+    <div class="dos">
+      <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>" required></label>
+      <label>Puerto<input name="puerto" value="<?= esc($v['puerto']) ?>" required inputmode="numeric"></label>
+    </div>
+    <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>" required></label>
+    <label>Usuario<input name="usuario" value="<?= esc($v['usuario']) ?>" required></label>
+    <label>Contraseña<input name="clave" type="password" required></label>
+    <div class="botones">
+      <button name="accion" value="probar" class="sec">Probar conexión</button>
+      <button name="accion" value="entrar">Conectar</button>
+    </div>
+  </form>
+</section>
+<?php pie(); ?>
