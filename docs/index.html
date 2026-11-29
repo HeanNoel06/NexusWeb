@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS · Demo</title><link rel="stylesheet" href="estilo.css"></head><body>
+<div class="demo">Demo con datos de ejemplo en el navegador. La versión real usa PHP + MariaDB (código en este repositorio).</div>
+<div id="app"></div>
+<script>
+//  DATOS DE EJEMPLO (columnas: nombre, tipo, obligatorio, auto)
+const TABLAS = {
+  Usuario: { pk: 'id_usuario', cols: [['id_usuario','int',0,1],['nombre','varchar',1,0],['apellido_p','varchar',1,0],['apellido_m','varchar',0,0],['correo','varchar',1,0]],
+    filas: [[1,'Ana','López','Ruiz','ana@nexus.mx'],[2,'Luis','Ramírez','','luis@nexus.mx'],[3,'Carlos','Andrade','Ortiz','carlos@nexus.mx'],[4,'Enrique','Hernández','Cortez','enrique@nexus.mx']] },
+  Producto: { pk: 'id_producto', cols: [['id_producto','int',0,1],['nombre','varchar',1,0],['categoria','varchar',0,0],['precio','decimal',1,0],['estado','varchar',0,0]],
+    filas: [[1,'Antena NEXUS','Comunicacion',399,'Disponible'],[2,'Gateway NEXUS','Red',1899,'Disponible'],[3,'Kit Emergencia','Emergencia',2199,'Disponible'],[4,'Cable USB-C Reforzado','Accesorio',149,'Disponible']] },
+  Venta: { pk: 'id_venta', cols: [['id_venta','int',0,1],['id_usuario','int',1,0],['fecha_venta','datetime',1,0],['total','decimal',1,0],['metodo_pago','varchar',0,0]],
+    filas: [[1,1,'2026-11-05 10:15:00',399,'Tarjeta'],[2,2,'2026-11-06 16:40:00',1899,'Efectivo']] }
+};
+let estado = JSON.parse(localStorage.getItem('nexus_demo') || 'null');
+if (!estado) estado = { sesion: null, datos: Object.fromEntries(Object.entries(TABLAS).map(([k,v]) => [k, v.filas])) };
+const guardar = () => localStorage.setItem('nexus_demo', JSON.stringify(estado));
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let msg = null, editando = null;
+const mostrarMsg = () => { if (!msg) return ''; const h = `<div class="msg ${msg[0]}">${esc(msg[1])}</div>`; msg = null; return h; };
+
+//  VALIDACION
+function validar(c, v) {
+  const [n, tipo] = c;
+  if (v === '') return null;
+  if (tipo === 'int' && !/^-?\d+$/.test(v)) return 'debe ser un número entero';
+  if (tipo === 'decimal' && isNaN(Number(v))) return 'debe ser un número';
+  if (tipo === 'datetime' && !/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$/.test(v)) return 'debe tener el formato AAAA-MM-DD HH:MM:SS';
+  return null;
+}
+
+//  PAGINAS
+function login(v = {}) {
+  return `<section class="acceso"><h1>NEXUS</h1><p class="sub">Sistema de gestión: productos, inventario, usuarios y ventas</p>${mostrarMsg()}
+  <form id="f" autocomplete="off"><div class="dos"><label>Servidor<input name="srv" value="${esc(v.srv ?? 'localhost')}" required></label><label>Puerto<input name="puerto" value="${esc(v.puerto ?? '3306')}" required></label></div>
+  <label>Base de datos<input name="bd" value="${esc(v.bd ?? 'nexus_DB')}" required></label>
+  <label>Usuario<input name="usuario" value="${esc(v.usuario ?? 'nexus_app')}" required></label>
+  <label>Contraseña<input name="clave" type="password" required></label>
+  <p class="nota">Para la demo: usuario <b>nexus_app</b> y contraseña <b>Nexus_App_2026!</b></p>
+  <div class="botones"><button type="button" class="sec" id="probar">Probar conexión</button><button>Conectar</button></div></form></section>`;
+}
+function revisar(d) {
+  if (Object.values(d).some(x => !x)) return 'Llena todos los campos.';
+  if (!/^\d+$/.test(d.puerto) || d.puerto < 1 || d.puerto > 65535) return 'El puerto debe ser un número entre 1 y 65535.';
+  if (d.usuario.toLowerCase() === 'root') return 'No se permite entrar con el usuario root. Usa un usuario con permisos limitados.';
+  if (d.usuario !== 'nexus_app' || d.clave !== 'Nexus_App_2026!') return 'Error de conexión: Usuario o contraseña incorrectos.';
+  if (d.bd !== 'nexus_DB') return 'Error de conexión: La base de datos no existe.';
+  return null;
+}
+function barra() {
+  return `<header class="barra"><a class="logo" href="#menu">NEXUS</a><nav><a href="#menu">Inicio</a><a href="#consulta">Consulta</a><a href="#admin">Administración</a></nav>
+  <div class="quien"><span>${esc(estado.sesion.usuario)} @ ${esc(estado.sesion.bd)}</span><a class="salir" href="#salir">Cerrar sesión</a></div></header>`;
+}
+function menu() {
+  return barra() + `<main>${mostrarMsg()}<h1>Menú principal</h1><p class="sub">Conectado como <b>${esc(estado.sesion.usuario)}@localhost</b> a la base <b>nexus_DB</b>. Tablas disponibles: ${Object.keys(TABLAS).length}.</p>
+  <div class="tarjetas"><a class="tarjeta" href="#consulta"><h2>Consulta de información</h2><p>Ver los registros de una tabla, buscar por un campo y actualizar la vista.</p></a>
+  <a class="tarjeta" href="#admin"><h2>Administración de registros</h2><p>Registrar, modificar y eliminar registros con validación de campos.</p></a>
+  <a class="tarjeta" href="#salir"><h2>Salir</h2><p>Cerrar la sesión y desconectarse.</p></a></div></main>`;
+}
+const selector = (t, ruta) => `<div class="fila"><label>Tabla</label><select id="sel">${Object.keys(TABLAS).map(x => `<option${x === t ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`;
+const tabla = (t, filas, acciones) => {
+  const cols = TABLAS[t].cols;
+  return `<div class="scroll"><table><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}${acciones ? '<th>Acciones</th>' : ''}</tr>` +
+    (filas.map(f => `<tr>${f.map(x => `<td>${x === '' ? '<i>NULL</i>' : esc(x)}</td>`).join('')}${acciones ? `<td class="acc"><button class="chico" data-ed="${esc(f[0])}">Editar</button><button class="chico peligro" data-el="${esc(f[0])}">Eliminar</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="9">Sin registros.</td></tr>`) + '</table></div>';
+};
+let sel = 'Usuario', campo = '', valor = '';
+function consulta() {
+  const T = TABLAS[sel]; const idx = Math.max(0, T.cols.findIndex(c => c[0] === campo));
+  let filas = estado.datos[sel];
+  if (campo && valor) filas = filas.filter(f => String(f[idx]).toLowerCase().includes(valor.toLowerCase()));
+  return barra() + `<main>${mostrarMsg()}<h1>Consulta de información</h1>${selector(sel)}
+  <form id="busca" class="fila busca"><label>Buscar en</label><select id="campo">${T.cols.map(c => `<option${c[0] === campo ? ' selected' : ''}>${c[0]}</option>`).join('')}</select>
+  <input id="valor" value="${esc(valor)}" placeholder="Texto a buscar"><button>Buscar</button><button type="button" class="sec" id="act">Actualizar</button></form>
+  <p class="sub">${filas.length} registro(s).</p>${tabla(sel, filas, false)}</main>`;
+}
+function admin() {
+  const T = TABLAS[sel]; const actual = editando !== null ? estado.datos[sel].find(f => String(f[0]) === String(editando)) : null;
+  const campos = T.cols.map((c, i) => [c, i]).filter(([c]) => !c[3]);
+  return barra() + `<main>${mostrarMsg()}<h1>Administración de registros</h1>${selector(sel)}
+  <section class="panel"><h2>${actual ? 'Modificar registro ' + esc(editando) : 'Nuevo registro'}</h2><form id="alta" class="rejilla">
+  ${campos.map(([c, i]) => `<label>${c[0]}${c[2] ? ' *' : ''}<input name="${c[0]}" value="${esc(actual ? actual[i] : '')}" placeholder="${c[1]}"></label>`).join('')}
+  <div class="botones"><button>${actual ? 'Guardar cambios' : 'Agregar registro'}</button>${actual ? '<button type="button" class="sec" id="cancel">Cancelar</button>' : ''}</div></form><p class="nota">* campo obligatorio</p></section>
+  ${tabla(sel, estado.datos[sel], true)}</main>`;
+}
+
+//  ENRUTADOR
+function pintar() {
+  const ruta = location.hash.slice(1) || 'login';
+  if (ruta === 'salir') { estado.sesion = null; guardar(); msg = ['ok', 'Sesión cerrada. La conexión se desconectó.']; location.hash = '#login'; return; }
+  if (ruta !== 'login' && !estado.sesion) { location.hash = '#login'; return; }
+  if (ruta === 'login' && estado.sesion) { location.hash = '#menu'; return; }
+  const vistas = { login, menu, consulta, admin };
+  document.getElementById('app').innerHTML = (vistas[ruta] || menu)();
+  enlazar(ruta);
+}
+function enlazar(ruta) {
+  const s = document.getElementById('sel');
+  if (s) s.onchange = () => { sel = s.value; campo = valor = ''; editando = null; pintar(); };
+  if (ruta === 'login') {
+    const f = document.getElementById('f');
+    const datos = () => Object.fromEntries(new FormData(f).entries());
+    document.getElementById('probar').onclick = () => { const d = datos(); const e = revisar(d); msg = e ? ['error', e] : ['ok', 'Conexión exitosa con nexus_DB.']; document.getElementById('app').innerHTML = login(d); enlazar('login'); };
+    f.onsubmit = ev => { ev.preventDefault(); const d = datos(); const e = revisar(d); if (e) { msg = ['error', e]; document.getElementById('app').innerHTML = login(d); enlazar('login'); return; } estado.sesion = { usuario: d.usuario, bd: d.bd }; guardar(); msg = ['ok', 'Bienvenido, ' + d.usuario + '.']; location.hash = '#menu'; };
+  }
+  if (ruta === 'consulta') {
+    document.getElementById('busca').onsubmit = ev => { ev.preventDefault(); campo = document.getElementById('campo').value; valor = document.getElementById('valor').value.trim(); pintar(); };
+    document.getElementById('act').onclick = () => { campo = valor = ''; pintar(); };
+  }
+  if (ruta === 'admin') {
+    const T = TABLAS[sel];
+    document.getElementById('alta').onsubmit = ev => {
+      ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target).entries()); const err = [];
+      T.cols.filter(c => !c[3]).forEach(c => { const v = (d[c[0]] || '').trim(); if (!v && c[2]) err.push(c[0] + ' es obligatorio'); else { const e = validar(c, v); if (e) err.push(c[0] + ' ' + e); } });
+      if (err.length) { msg = ['error', 'Revisa los datos: ' + err.join('; ') + '.']; pintar(); return; }
+      const fila = T.cols.map(c => c[3] ? null : (d[c[0]] || '').trim());
+      if (editando !== null) { const i = estado.datos[sel].findIndex(f => String(f[0]) === String(editando)); fila[0] = estado.datos[sel][i][0]; estado.datos[sel][i] = fila; msg = ['ok', 'Registro modificado correctamente.']; editando = null; }
+      else { fila[0] = Math.max(0, ...estado.datos[sel].map(f => +f[0])) + 1; estado.datos[sel].push(fila); msg = ['ok', 'Registro agregado correctamente.']; }
+      guardar(); pintar();
+    };
+    document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { editando = b.dataset.ed; pintar(); scrollTo(0, 0); });
+    document.querySelectorAll('[data-el]').forEach(b => b.onclick = () => { if (!confirm('¿Eliminar este registro?')) return;
+      if (sel === 'Usuario' && estado.datos.Venta.some(v => String(v[1]) === b.dataset.el)) { msg = ['error', 'No se puede eliminar: otros registros dependen de este.']; }
+      else { estado.datos[sel] = estado.datos[sel].filter(f => String(f[0]) !== b.dataset.el); guardar(); msg = ['ok', 'Registro eliminado.']; }
+      pintar(); });
+    const c = document.getElementById('cancel'); if (c) c.onclick = () => { editando = null; pintar(); };
+  }
+}
+addEventListener('hashchange', pintar); pintar();
+</script></body></html>
