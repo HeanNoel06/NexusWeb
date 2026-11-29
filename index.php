@@ -8,6 +8,7 @@ if (!empty($_SESSION['cliente'])) { header('Location: tienda/index.php'); exit; 
 
 $v = ['srv' => ADMIN_SERVIDOR, 'puerto' => ADMIN_PUERTO, 'bd' => ADMIN_BD];
 $abrir_datos = false;
+$mostrar_datos = isset($_GET['conexion']);   // index.php?conexion muestra los datos de conexion
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     revisar_token();
     //  CAMPO VACIO = DATO GUARDADO EN config.php
@@ -15,13 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usuario = trim($_POST['usuario'] ?? '');
     $clave = $_POST['clave'] ?? '';
     if (!ctype_digit($v['puerto']) || $v['puerto'] < 1 || $v['puerto'] > 65535) {
-        mensaje('error', 'El puerto debe ser un número entre 1 y 65535.'); $abrir_datos = true;
+        mensaje('error', 'El puerto debe ser un número entre 1 y 65535.'); $abrir_datos = $mostrar_datos = true;
     } elseif (($_POST['accion'] ?? '') === 'probar') {
         try {
             abrir($v['srv'], $v['puerto'], $v['bd'], ADMIN_USUARIO, ADMIN_CLAVE)->close();
             mensaje('ok', 'Conexión exitosa con ' . $v['bd'] . '.');
         } catch (mysqli_sql_exception $e) { mensaje('error', 'Error de conexión: ' . texto_error($e)); }
-        $abrir_datos = true;
+        $abrir_datos = $mostrar_datos = true;
     } elseif ($usuario === '' || $clave === '') {
         mensaje('error', 'Escribe tu usuario y tu contraseña.');
     } elseif (strtolower($usuario) === 'root') {
@@ -49,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: tienda/index.php'); exit;
             }
         } catch (mysqli_sql_exception $e) {
-            mensaje('error', 'Error de conexión: ' . texto_error($e)); $abrir_datos = true;
+            mensaje('error', 'Error de conexión: ' . texto_error($e)); $abrir_datos = $mostrar_datos = true;
         }
     }
 }
@@ -73,6 +74,7 @@ encabezado('Acceso', false);
       <?= campo_token() ?>
       <label>Usuario o correo<input name="usuario" required autofocus></label>
       <label>Contraseña<input name="clave" type="password"></label>
+      <?php if ($mostrar_datos): ?>
       <details class="avanzado" <?= $abrir_datos ? 'open' : '' ?>>
         <summary>Datos de conexión</summary>
         <div class="dos">
@@ -81,6 +83,7 @@ encabezado('Acceso', false);
         </div>
         <label>Base de datos<input name="bd" value="<?= esc($v['bd']) ?>"></label>
       </details>
+      <?php endif; ?>
       <div class="botones">
         <button name="accion" value="probar" class="sec" formnovalidate>Probar conexión</button>
         <button name="accion" value="entrar">Entrar</button>
