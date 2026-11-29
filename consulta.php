@@ -29,7 +29,7 @@ try {
 }
 encabezado('Consulta');
 ?>
-<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Consulta de información</h1></div></div>
+<div class="cabecera foto" style="--img:url(../img/botiquin_tactico.jpg)"><div><span class="etiqueta">Módulo</span><h1>Consulta de información</h1></div></div>
 <?php selector_tabla($tablas, $t, 'consulta.php'); ?>
 <form method="get" class="fila busca">
   <input type="hidden" name="t" value="<?= esc($t) ?>">

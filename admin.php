@@ -95,7 +95,7 @@ try {
 
 encabezado('Administración');
 ?>
-<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Administración de registros</h1></div></div>
+<div class="cabecera foto" style="--img:url(../img/botiquin_rojo.jpg)"><div><span class="etiqueta">Módulo</span><h1>Administración de registros</h1></div></div>
 <?php selector_tabla($tablas, $t, 'admin.php'); ?>
 <?php if (!$pk): ?>
   <div class="msg error">Esta tabla no tiene una llave primaria simple, así que aquí solo se puede consultar.</div>

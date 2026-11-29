@@ -34,7 +34,7 @@ encabezado('Acceso', false);
 ?>
 <div class="portada">
   <section class="hero">
-    <div class="red"></div>
+    <div class="fondos"><span style="background-image:url(img/inundacion.jpg)"></span><span style="background-image:url(img/bomberos.jpg)"></span><span style="background-image:url(img/sismo.jpg)"></span><span style="background-image:url(img/rescate.jpg)"></span></div>
     <div class="hero-txt">
       <span class="etiqueta">Taller de Bases de Datos</span>
       <h1>NEXUS</h1>

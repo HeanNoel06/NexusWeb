@@ -34,7 +34,7 @@ function validar(c, v) {
 
 //  PAGINAS
 function login(v = {}) {
-  return `<div class="portada"><section class="hero"><div class="red"></div><div class="hero-txt"><span class="etiqueta">Taller de Bases de Datos</span><h1>NEXUS</h1>
+  return `<div class="portada"><section class="hero"><div class="fondos"><span style="background-image:url(img/inundacion.jpg)"></span><span style="background-image:url(img/bomberos.jpg)"></span><span style="background-image:url(img/sismo.jpg)"></span><span style="background-image:url(img/rescate.jpg)"></span></div><div class="hero-txt"><span class="etiqueta">Taller de Bases de Datos</span><h1>NEXUS</h1>
   <p>Gestión de productos, inventario, usuarios y ventas, conectada a la red de comunicación de emergencia.</p>
   <ul><li>Conexión segura sin usuario root</li><li>Consultas parametrizadas</li><li>Validación de datos en cada registro</li></ul></div></section>
   <section class="acceso"><h2>Conectar a MariaDB</h2><p class="sub">Escribe los datos de tu servidor.</p>${mostrarMsg()}
@@ -61,11 +61,9 @@ function barra() {
 }
 function menu() {
   const total = Object.values(estado.datos).reduce((n, f) => n + f.length, 0);
-  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera"><div><span class="etiqueta">Panel</span><h1>Hola, ${esc(estado.sesion.usuario)}</h1><p class="sub">Estás conectado a <b>nexus_DB</b>. ¿Qué quieres hacer hoy?</p></div></div>
+  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="banner" style="--img:url(img/rescate.jpg)"><span class="etiqueta">Panel</span><h1>Hola, ${esc(estado.sesion.usuario)}</h1><p class="sub">Estás conectado a <b>nexus_DB</b>. ¿Qué quieres hacer hoy?</p></div>
   <div class="datos"><div class="dato"><small>Usuario conectado</small><b>${esc(estado.sesion.usuario)}@localhost</b></div><div class="dato"><small>Tablas</small><b>${Object.keys(TABLAS).length}</b></div><div class="dato"><small>Registros</small><b>${total}</b></div><div class="dato"><small>Estado</small><b class="vivo">● Conectado</b></div></div>
-  <div class="tarjetas"><a class="tarjeta" href="#consulta"><span class="ic">${ico('buscar')}</span><h2>Consulta de información</h2><p>Ver los registros de una tabla, buscar por un campo y actualizar la vista.</p><em>Abrir módulo</em></a>
-  <a class="tarjeta" href="#admin"><span class="ic">${ico('editar')}</span><h2>Administración de registros</h2><p>Registrar, modificar y eliminar registros con validación de campos.</p><em>Abrir módulo</em></a>
-  <a class="tarjeta" href="#salir"><span class="ic">${ico('salir')}</span><h2>Salir</h2><p>Cerrar la sesión y desconectarse.</p><em>Cerrar sesión</em></a></div></main></div>`;
+  <div class="tarjetas"><a class="tarjeta" href="#consulta"><span class="foto-wrap"><span class="foto" style="--img:url(img/botiquin_tactico.jpg)"></span></span><div class="cuerpo"><span class="ic">${ico('buscar')}</span><h2>Consulta de información</h2><p>Ver los registros de una tabla, buscar por un campo y actualizar la vista.</p><em>Abrir módulo</em></div></a><a class="tarjeta" href="#admin"><span class="foto-wrap"><span class="foto" style="--img:url(img/botiquin_rojo.jpg)"></span></span><div class="cuerpo"><span class="ic">${ico('editar')}</span><h2>Administración de registros</h2><p>Registrar, modificar y eliminar registros con validación de campos.</p><em>Abrir módulo</em></div></a><a class="tarjeta" href="#salir"><span class="foto-wrap"><span class="foto" style="--img:url(img/inundacion.jpg)"></span></span><div class="cuerpo"><span class="ic">${ico('salir')}</span><h2>Salir</h2><p>Cerrar la sesión y desconectarse.</p><em>Cerrar sesión</em></div></a></div></main></div>`;
 }
 const selector = t => `<div class="pastillas">${Object.keys(TABLAS).map(x => `<a href="#" data-t="${x}" class="${x === t ? 'on' : ''}">${x}</a>`).join('')}</div>`;
 const tabla = (t, filas, acciones) => {
@@ -78,7 +76,7 @@ function consulta() {
   const T = TABLAS[sel]; const idx = Math.max(0, T.cols.findIndex(c => c[0] === campo));
   let filas = estado.datos[sel];
   if (campo && valor) filas = filas.filter(f => String(f[idx]).toLowerCase().includes(valor.toLowerCase()));
-  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Consulta de información</h1></div></div>${selector(sel)}
+  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera foto" style="--img:url(img/botiquin_tactico.jpg)"><div><span class="etiqueta">Módulo</span><h1>Consulta de información</h1></div></div>${selector(sel)}
   <form id="busca" class="fila busca"><label>Buscar en</label><select id="campo">${T.cols.map(c => `<option${c[0] === campo ? ' selected' : ''}>${c[0]}</option>`).join('')}</select>
   <input id="valor" value="${esc(valor)}" placeholder="Texto a buscar"><button>Buscar</button><button type="button" class="sec" id="act">Actualizar</button></form>
   <p class="cuenta">${filas.length} registro(s).</p>${tabla(sel, filas, false)}</main></div>`;
@@ -86,7 +84,7 @@ function consulta() {
 function admin() {
   const T = TABLAS[sel]; const actual = editando !== null ? estado.datos[sel].find(f => String(f[0]) === String(editando)) : null;
   const campos = T.cols.map((c, i) => [c, i]).filter(([c]) => !c[3]);
-  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera"><div><span class="etiqueta">Módulo</span><h1>Administración de registros</h1></div></div>${selector(sel)}
+  return `<div class="con-menu">` + barra() + `<main>${mostrarMsg()}<div class="cabecera foto" style="--img:url(img/botiquin_rojo.jpg)"><div><span class="etiqueta">Módulo</span><h1>Administración de registros</h1></div></div>${selector(sel)}
   <section class="panel"><h2>${actual ? 'Modificar registro ' + esc(editando) : 'Nuevo registro'}</h2><form id="alta" class="rejilla">
   ${campos.map(([c, i]) => `<label>${c[0]}${c[2] ? ' *' : ''}<input name="${c[0]}" value="${esc(actual ? actual[i] : '')}" placeholder="${c[1]}"></label>`).join('')}
   <div class="botones"><button>${actual ? 'Guardar cambios' : 'Agregar registro'}</button>${actual ? '<button type="button" class="sec" id="cancel">Cancelar</button>' : ''}</div></form><p class="nota">* campo obligatorio</p></section>
