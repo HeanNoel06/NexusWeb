@@ -76,7 +76,7 @@ encabezado('Acceso', false);
       <label>Usuario o correo<input name="usuario" required autofocus></label>
       <label>Contraseña<input name="clave" type="password"></label>
       <?php if ($mostrar_datos): ?>
-      <details class="avanzado" <?= $abrir_datos ? 'open' : '' ?>>
+      <details class="avanzado" open>
         <summary>Datos de conexión</summary>
         <div class="dos">
           <label>Servidor<input name="srv" value="<?= esc($v['srv']) ?>"></label>
